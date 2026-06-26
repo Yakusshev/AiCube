@@ -5,7 +5,7 @@ import mapper.toCubePosition
 import model.CubePosition
 import model.CubeState
 
-// Поиск в глубину (DFS) — использует стек (LIFO)
+// Поиск в глубину (DFS) - использует стек (LIFO)
 class DepthFirstSearchUseCase {
 
     operator fun invoke(

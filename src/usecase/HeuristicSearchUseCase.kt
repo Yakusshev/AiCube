@@ -8,8 +8,8 @@ import java.util.PriorityQueue
 import kotlin.math.abs
 
 // Эвристический поиск A* (f = g + h)
-// g(n) — количество шагов от старта
-// h(n) — Манхэттенское расстояние до цели
+// g(n) - количество шагов от старта
+// h(n) - Манхэттенское расстояние до цели
 // Гарантирует оптимальный путь при допустимой эвристике
 class HeuristicSearchUseCase {
 
@@ -18,7 +18,8 @@ class HeuristicSearchUseCase {
         state: CubeState,
         targetX: Int,
         targetY: Int
-    ): Int = abs(state.x - targetX) + abs(state.y - targetY)
+    ): Int =
+        abs(n = state.x - targetX) + abs(n = state.y - targetY)
 
     // Глубина узла = количество шагов от старта
     private fun depth(state: CubeState): Int {
@@ -37,11 +38,11 @@ class HeuristicSearchUseCase {
         targetX: Int,
         targetY: Int
     ): CubeState? {
-        // Приоритетная очередь: меньший f-score — выше приоритет
-        val openSet: PriorityQueue<Pair<Int, CubeState>> =
-            PriorityQueue(compareBy { it.first })
+        // Приоритетная очередь: меньший f-score - выше приоритет
+        val openSet: PriorityQueue<ScoredState> =
+            PriorityQueue(compareBy { state -> state.fScore })
 
-        openSet.add(Pair(0, startState))
+        openSet.add(ScoredState(fScore = 0, state = startState))
 
         // Сет состояний, в которых куб уже был
         val closedSet: MutableSet<CubePosition> = mutableSetOf()
@@ -62,11 +63,16 @@ class HeuristicSearchUseCase {
                     val g: Int = depth(state = next)
                     val h: Int =
                         heuristic(state = next, targetX = targetX, targetY = targetY)
-                    openSet.add(Pair(g + h, next))
+                    openSet.add(ScoredState(fScore = g + h, state = next))
                 }
             }
         }
 
         return null
     }
+
+    private data class ScoredState(
+        val fScore: Int,      // Итоговая оценка: f = g (пройдено) + h (осталось)
+        val state: CubeState  // Само состояние кубика
+    )
 }

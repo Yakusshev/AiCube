@@ -82,32 +82,44 @@ fun main() {
     println(message = "╔══════════════════════════════╗")
     println(message = "║   Выберите алгоритм поиска   ║")
     println(message = "╠══════════════════════════════╣")
-    println(message = "║  d — поиск в глубину  (DFS)  ║")
-    println(message = "║  b — поиск в ширину   (BFS)  ║")
-    println(message = "║  h — эвристика        (A*)   ║")
+    println(message = "║  d - поиск в глубину  (DFS)  ║")
+    println(message = "║  b - поиск в ширину   (BFS)  ║")
+    println(message = "║  h - эвристика        (A*)   ║")
     println(message = "╚══════════════════════════════╝")
     print(message = "Ваш выбор [d/b/h]: ")
 
-    val choice: String = readLine()?.trim()?.lowercase() ?: "d"
+    val validChoices = setOf("d", "b", "h")
+    var choice: String
+    do {
+        choice = readLine()?.trim()?.lowercase() ?: ""
+        if (choice !in validChoices) {
+            println(message = "Ошибка: неизвестная команда '$choice'. Введите d, b или h.")
+            print(message = "Ваш выбор [d/b/h]: ")
+        }
+    } while (choice !in validChoices)
 
     val algorithmName: String
     val search: (CubeState, List<List<Int>>, Int, Int) -> CubeState?
 
     when (choice) {
         "b" -> {
-            algorithmName = "BFS — поиск в ширину"
+            algorithmName = "BFS - поиск в ширину"
             val useCase = BreadthFirstSearchUseCase()
             search = { state, grid, tx, ty -> useCase(state, grid, tx, ty) }
         }
         "h" -> {
-            algorithmName = "A* — эвристический поиск"
+            algorithmName = "A* - эвристический поиск"
             val useCase = HeuristicSearchUseCase()
             search = { state, grid, tx, ty -> useCase(state, grid, tx, ty) }
         }
-        else -> {
-            algorithmName = "DFS — поиск в глубину"
+        "d" -> {
+            algorithmName = "DFS - поиск в глубину"
             val useCase = DepthFirstSearchUseCase()
             search = { state, grid, tx, ty -> useCase(state, grid, tx, ty) }
+        }
+        else -> {
+            println("")
+            return
         }
     }
 

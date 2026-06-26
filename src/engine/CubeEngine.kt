@@ -55,7 +55,7 @@ fun rollFace(
     }
 }
 
-// Раскрывает узел — возвращает новые возможные состояния куба
+// Раскрывает узел - возвращает новые возможные состояния куба
 fun getNextPossibleStateList(
     state: CubeState,
     grid: List<List<Int>>

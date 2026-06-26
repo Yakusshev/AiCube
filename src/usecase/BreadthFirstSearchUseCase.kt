@@ -5,7 +5,7 @@ import mapper.toCubePosition
 import model.CubePosition
 import model.CubeState
 
-// Поиск в ширину (BFS) — использует очередь (FIFO)
+// Поиск в ширину (BFS) - использует очередь (FIFO)
 // Гарантирует нахождение кратчайшего пути по количеству шагов
 class BreadthFirstSearchUseCase {
 
