@@ -1,17 +1,9 @@
-import mapper.toCubePosition
+import engine.CELL_WALL
 import model.CubeState
-import model.CubeMove
-import model.CubePosition
 import model.CubeFace
-import model.Direction
-import kotlin.collections.ArrayDeque
-
-// ==========================================
-// КОНСТАНТЫ
-// ==========================================
-
-const val CELL_EMPTY: Int = 1
-const val CELL_WALL: Int = 0
+import usecase.BreadthFirstSearchUseCase
+import usecase.DepthFirstSearchUseCase
+import usecase.HeuristicSearchUseCase
 
 val GAME_GRID: List<List<Int>> = listOf(
     listOf(1, 1, 1, 1, 1, 0),
@@ -27,153 +19,6 @@ const val TARGET_X_COORD: Int = 5
 const val TARGET_Y_COORD: Int = 4
 
 const val ANIMATION_DELAY_MS: Long = 600L
-
-fun rollFace(
-    currentFace: CubeFace,
-    direction: Direction
-): CubeFace {
-    return when (direction) {
-        Direction.UP -> when (currentFace) {
-            CubeFace.TOP -> CubeFace.NORTH
-            CubeFace.NORTH -> CubeFace.BOTTOM
-            CubeFace.BOTTOM -> CubeFace.SOUTH
-            CubeFace.SOUTH -> CubeFace.TOP
-            else -> currentFace
-        }
-
-        Direction.DOWN -> when (currentFace) {
-            CubeFace.TOP -> CubeFace.SOUTH
-            CubeFace.SOUTH -> CubeFace.BOTTOM
-            CubeFace.BOTTOM -> CubeFace.NORTH
-            CubeFace.NORTH -> CubeFace.TOP
-            else -> currentFace
-        }
-
-        Direction.LEFT -> when (currentFace) {
-            CubeFace.TOP -> CubeFace.WEST
-            CubeFace.WEST -> CubeFace.BOTTOM
-            CubeFace.BOTTOM -> CubeFace.EAST
-            CubeFace.EAST -> CubeFace.TOP
-            else -> currentFace
-        }
-
-        Direction.RIGHT -> when (currentFace) {
-            CubeFace.TOP -> CubeFace.EAST
-            CubeFace.EAST -> CubeFace.BOTTOM
-            CubeFace.BOTTOM -> CubeFace.WEST
-            CubeFace.WEST -> CubeFace.TOP
-            else -> currentFace
-        }
-    }
-}
-
-//Раскрывает узел - возвращает новые возможные состояния куба
-fun getNextPossibleStateList(
-    state: CubeState,
-    grid: List<List<Int>>
-): List<CubeState> {
-    val successors: MutableList<CubeState> = mutableListOf()
-    val rows: Int = grid.size
-    val cols: Int = grid[0].size
-
-    // Используем нашу собственную модель вместо Triple
-    val moves: List<CubeMove> = listOf(
-        CubeMove(
-            dx = 0,
-            dy = -1,
-            action = Direction.UP
-        ),
-        CubeMove(
-            dx = 0,
-            dy = 1,
-            action = Direction.DOWN
-        ),
-        CubeMove(
-            dx = -1,
-            dy = 0,
-            action = Direction.LEFT
-        ),
-        CubeMove(
-            dx = 1,
-            dy = 0,
-            action = Direction.RIGHT
-        )
-    )
-
-    for (move in moves) {
-        val nx: Int = state.x + move.dx
-        val ny: Int = state.y + move.dy
-
-        if (
-            nx in 0..<cols
-            && ny in 0..<rows
-            && grid[ny][nx] != CELL_WALL
-        ) {
-            val newFace: CubeFace = rollFace(
-                currentFace = state.redFace,
-                direction = move.action
-            )
-
-            val newState = CubeState(
-                x = nx,
-                y = ny,
-                redFace = newFace,
-                parent = state,
-                action = move.action
-            )
-
-            successors.add(element = newState)
-        }
-    }
-
-    return successors
-}
-
-//возвращает состояние в котором куб находится в искомой позиции
-//за счет поля parent возможно восстановить полный путь куба
-fun depthFirstSearch(
-    startState: CubeState,
-    grid: List<List<Int>>,
-    targetX: Int,
-    targetY: Int
-): CubeState? {
-    val candidateList: ArrayDeque<CubeState> = ArrayDeque()
-    candidateList.addLast(element = startState)
-
-    //сет состояний, в которых куб уже был
-    val closedSet: MutableSet<CubePosition> = mutableSetOf()
-
-    while (candidateList.isNotEmpty()) {
-        val currentState: CubeState = candidateList.removeLast()
-
-        val currentStateIsGoal = currentState.isGoal(
-            targetX = targetX,
-            targetY = targetY,
-        )
-        if (currentStateIsGoal) {
-            return currentState
-        }
-
-        closedSet.add(element = currentState.toCubePosition())
-
-        val nextPossibleCubeStateList: List<CubeState> = getNextPossibleStateList(
-            state = currentState,
-            grid = grid
-        )
-
-        for (cubeState in nextPossibleCubeStateList) {
-            if (!closedSet.contains(element = cubeState.toCubePosition())) {
-                candidateList.addLast(element = cubeState)
-            }
-        }
-    }
-
-    return null
-}
-
-/**
- * Отображение и анимация
- */
 
 fun clearScreen() {
     print(message = "\u001b[H\u001b[2J")
@@ -220,7 +65,6 @@ fun animateSolution(
     for ((step, state) in path.withIndex()) {
         clearScreen()
         println(message = "Шаг $step из ${path.size - 1}")
-
         printGrid(
             grid = grid,
             state = state,
@@ -230,7 +74,43 @@ fun animateSolution(
     }
 }
 
+// ==========================================
+// ТОЧКА ВХОДА
+// ==========================================
+
 fun main() {
+    println(message = "╔══════════════════════════════╗")
+    println(message = "║   Выберите алгоритм поиска   ║")
+    println(message = "╠══════════════════════════════╣")
+    println(message = "║  d — поиск в глубину  (DFS)  ║")
+    println(message = "║  b — поиск в ширину   (BFS)  ║")
+    println(message = "║  h — эвристика        (A*)   ║")
+    println(message = "╚══════════════════════════════╝")
+    print(message = "Ваш выбор [d/b/h]: ")
+
+    val choice: String = readLine()?.trim()?.lowercase() ?: "d"
+
+    val algorithmName: String
+    val search: (CubeState, List<List<Int>>, Int, Int) -> CubeState?
+
+    when (choice) {
+        "b" -> {
+            algorithmName = "BFS — поиск в ширину"
+            val useCase = BreadthFirstSearchUseCase()
+            search = { state, grid, tx, ty -> useCase(state, grid, tx, ty) }
+        }
+        "h" -> {
+            algorithmName = "A* — эвристический поиск"
+            val useCase = HeuristicSearchUseCase()
+            search = { state, grid, tx, ty -> useCase(state, grid, tx, ty) }
+        }
+        else -> {
+            algorithmName = "DFS — поиск в глубину"
+            val useCase = DepthFirstSearchUseCase()
+            search = { state, grid, tx, ty -> useCase(state, grid, tx, ty) }
+        }
+    }
+
     val initialState = CubeState(
         x = START_X_COORD,
         y = START_Y_COORD,
@@ -239,13 +119,14 @@ fun main() {
         action = null
     )
 
-    println(message = "Идет поиск решения (DFS)...")
+    println(message = "\nЗапущен алгоритм: $algorithmName")
+    println(message = "Идёт поиск решения...")
 
-    val finalState: CubeState? = depthFirstSearch(
-        startState = initialState,
-        grid = GAME_GRID,
-        targetX = TARGET_X_COORD,
-        targetY = TARGET_Y_COORD
+    val finalState: CubeState? = search(
+        initialState,
+        GAME_GRID,
+        TARGET_X_COORD,
+        TARGET_Y_COORD
     )
 
     if (finalState != null) {

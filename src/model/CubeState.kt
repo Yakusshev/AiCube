@@ -1,7 +1,5 @@
 package model
 
-import model.CubeFace
-
 data class CubeState(
     val x: Int,
     val y: Int,
