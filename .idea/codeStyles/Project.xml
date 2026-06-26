@@ -1,0 +1,35 @@
+<component name="ProjectCodeStyleConfiguration">
+  <code_scheme name="Project" version="173">
+    <option name="RIGHT_MARGIN" value="85" />
+    <JetCodeStyleSettings>
+      <option name="CODE_STYLE_DEFAULTS" value="KOTLIN_OFFICIAL" />
+    </JetCodeStyleSettings>
+    <Python>
+      <option name="SPACE_AROUND_EQ_IN_NAMED_PARAMETER" value="true" />
+      <option name="SPACE_AROUND_EQ_IN_KEYWORD_ARGUMENT" value="true" />
+      <option name="DICT_NEW_LINE_AFTER_LEFT_BRACE" value="true" />
+      <option name="DICT_NEW_LINE_BEFORE_RIGHT_BRACE" value="true" />
+      <option name="LIST_NEW_LINE_AFTER_LEFT_BRACKET" value="true" />
+      <option name="LIST_NEW_LINE_BEFORE_RIGHT_BRACKET" value="true" />
+      <option name="SET_NEW_LINE_AFTER_LEFT_BRACE" value="true" />
+      <option name="SET_NEW_LINE_BEFORE_RIGHT_BRACE" value="true" />
+      <option name="TUPLE_NEW_LINE_AFTER_LEFT_PARENTHESIS" value="true" />
+      <option name="TUPLE_NEW_LINE_BEFORE_RIGHT_PARENTHESIS" value="true" />
+      <option name="USE_TRAILING_COMMA_IN_COLLECTIONS" value="true" />
+      <option name="USE_TRAILING_COMMA_IN_PARAMETER_LIST" value="true" />
+      <option name="USE_TRAILING_COMMA_IN_ARGUMENTS_LIST" value="true" />
+    </Python>
+    <codeStyleSettings language="Python">
+      <option name="CALL_PARAMETERS_LPAREN_ON_NEXT_LINE" value="true" />
+      <option name="CALL_PARAMETERS_RPAREN_ON_NEXT_LINE" value="true" />
+      <option name="METHOD_PARAMETERS_LPAREN_ON_NEXT_LINE" value="true" />
+      <option name="METHOD_PARAMETERS_RPAREN_ON_NEXT_LINE" value="true" />
+      <indentOptions>
+        <option name="CONTINUATION_INDENT_SIZE" value="4" />
+      </indentOptions>
+    </codeStyleSettings>
+    <codeStyleSettings language="kotlin">
+      <option name="CODE_STYLE_DEFAULTS" value="KOTLIN_OFFICIAL" />
+    </codeStyleSettings>
+  </code_scheme>
+</component>
