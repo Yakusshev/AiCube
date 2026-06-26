@@ -7,9 +7,9 @@ import model.CubeState
 
 // Поиск в ширину (BFS) - использует очередь (FIFO)
 // Гарантирует нахождение кратчайшего пути по количеству шагов
-class BreadthFirstSearchUseCase {
+class BreadthFirstSearchUseCase : SearchUseCase {
 
-    operator fun invoke(
+    override operator fun invoke(
         startState: CubeState,
         grid: List<List<Int>>,
         targetX: Int,

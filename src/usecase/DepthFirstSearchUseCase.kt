@@ -6,9 +6,9 @@ import model.CubePosition
 import model.CubeState
 
 // Поиск в глубину (DFS) - использует стек (LIFO)
-class DepthFirstSearchUseCase {
+class DepthFirstSearchUseCase : SearchUseCase {
 
-    operator fun invoke(
+    override operator fun invoke(
         startState: CubeState,
         grid: List<List<Int>>,
         targetX: Int,

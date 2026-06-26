@@ -99,29 +99,6 @@ fun main() {
     } while (choice !in validChoices)
 
     val algorithmName: String
-    val search: (CubeState, List<List<Int>>, Int, Int) -> CubeState?
-
-    when (choice) {
-        "b" -> {
-            algorithmName = "BFS - поиск в ширину"
-            val useCase = BreadthFirstSearchUseCase()
-            search = { state, grid, tx, ty -> useCase(state, grid, tx, ty) }
-        }
-        "h" -> {
-            algorithmName = "A* - эвристический поиск"
-            val useCase = HeuristicSearchUseCase()
-            search = { state, grid, tx, ty -> useCase(state, grid, tx, ty) }
-        }
-        "d" -> {
-            algorithmName = "DFS - поиск в глубину"
-            val useCase = DepthFirstSearchUseCase()
-            search = { state, grid, tx, ty -> useCase(state, grid, tx, ty) }
-        }
-        else -> {
-            println("")
-            return
-        }
-    }
 
     val initialState = CubeState(
         x = START_X_COORD,
@@ -131,14 +108,30 @@ fun main() {
         action = null
     )
 
+    val searchUseCase = when (choice) {
+        "b" -> {
+            algorithmName = "BFS - поиск в ширину"
+            BreadthFirstSearchUseCase()
+        }
+        "h" -> {
+            algorithmName = "A* - эвристический поиск"
+            HeuristicSearchUseCase()
+        }
+        "d" -> {
+            algorithmName = "DFS - поиск в глубину"
+            DepthFirstSearchUseCase()
+        }
+        else -> throw IllegalArgumentException()
+    }
+
     println(message = "\nЗапущен алгоритм: $algorithmName")
     println(message = "Идёт поиск решения...")
 
-    val finalState: CubeState? = search(
-        initialState,
-        GAME_GRID,
-        TARGET_X_COORD,
-        TARGET_Y_COORD
+    val finalState = searchUseCase.invoke(
+        startState = initialState,
+        grid = GAME_GRID,
+        targetX = TARGET_X_COORD,
+        targetY = TARGET_Y_COORD
     )
 
     if (finalState != null) {

@@ -11,7 +11,7 @@ import kotlin.math.abs
 // g(n) - количество шагов от старта
 // h(n) - Манхэттенское расстояние до цели
 // Гарантирует оптимальный путь при допустимой эвристике
-class HeuristicSearchUseCase {
+class HeuristicSearchUseCase : SearchUseCase {
 
     // Манхэттенское расстояние от текущей позиции до цели
     private fun heuristic(
@@ -32,7 +32,7 @@ class HeuristicSearchUseCase {
         return count
     }
 
-    operator fun invoke(
+    override operator fun invoke(
         startState: CubeState,
         grid: List<List<Int>>,
         targetX: Int,

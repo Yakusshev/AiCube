@@ -5,16 +5,8 @@ import model.CubeMove
 import model.CubeState
 import model.Direction
 
-// ==========================================
-// КОНСТАНТЫ
-// ==========================================
-
 const val CELL_EMPTY: Int = 1
 const val CELL_WALL: Int = 0
-
-// ==========================================
-// МЕХАНИКА КУБА
-// ==========================================
 
 fun rollFace(
     currentFace: CubeFace,
