@@ -2,23 +2,13 @@ import mapper.toCubePosition
 import model.CubeState
 import model.CubeMove
 import model.CubePosition
+import model.CubeFace
+import model.Direction
 import kotlin.collections.ArrayDeque
 
 // ==========================================
 // КОНСТАНТЫ
 // ==========================================
-
-const val FACE_TOP: String = "T"
-const val FACE_BOTTOM: String = "B"
-const val FACE_NORTH: String = "N"
-const val FACE_SOUTH: String = "S"
-const val FACE_EAST: String = "E"
-const val FACE_WEST: String = "W"
-
-const val DIR_UP: String = "UP"
-const val DIR_DOWN: String = "DOWN"
-const val DIR_LEFT: String = "LEFT"
-const val DIR_RIGHT: String = "RIGHT"
 
 const val CELL_EMPTY: Int = 1
 const val CELL_WALL: Int = 0
@@ -39,43 +29,41 @@ const val TARGET_Y_COORD: Int = 4
 const val ANIMATION_DELAY_MS: Long = 600L
 
 fun rollFace(
-    currentFace: String,
-    direction: String
-): String {
+    currentFace: CubeFace,
+    direction: Direction
+): CubeFace {
     return when (direction) {
-        DIR_UP -> when (currentFace) {
-            FACE_TOP -> FACE_NORTH
-            FACE_NORTH -> FACE_BOTTOM
-            FACE_BOTTOM -> FACE_SOUTH
-            FACE_SOUTH -> FACE_TOP
+        Direction.UP -> when (currentFace) {
+            CubeFace.TOP -> CubeFace.NORTH
+            CubeFace.NORTH -> CubeFace.BOTTOM
+            CubeFace.BOTTOM -> CubeFace.SOUTH
+            CubeFace.SOUTH -> CubeFace.TOP
             else -> currentFace
         }
 
-        DIR_DOWN -> when (currentFace) {
-            FACE_TOP -> FACE_SOUTH
-            FACE_SOUTH -> FACE_BOTTOM
-            FACE_BOTTOM -> FACE_NORTH
-            FACE_NORTH -> FACE_TOP
+        Direction.DOWN -> when (currentFace) {
+            CubeFace.TOP -> CubeFace.SOUTH
+            CubeFace.SOUTH -> CubeFace.BOTTOM
+            CubeFace.BOTTOM -> CubeFace.NORTH
+            CubeFace.NORTH -> CubeFace.TOP
             else -> currentFace
         }
 
-        DIR_LEFT -> when (currentFace) {
-            FACE_TOP -> FACE_WEST
-            FACE_WEST -> FACE_BOTTOM
-            FACE_BOTTOM -> FACE_EAST
-            FACE_EAST -> FACE_TOP
+        Direction.LEFT -> when (currentFace) {
+            CubeFace.TOP -> CubeFace.WEST
+            CubeFace.WEST -> CubeFace.BOTTOM
+            CubeFace.BOTTOM -> CubeFace.EAST
+            CubeFace.EAST -> CubeFace.TOP
             else -> currentFace
         }
 
-        DIR_RIGHT -> when (currentFace) {
-            FACE_TOP -> FACE_EAST
-            FACE_EAST -> FACE_BOTTOM
-            FACE_BOTTOM -> FACE_WEST
-            FACE_WEST -> FACE_TOP
+        Direction.RIGHT -> when (currentFace) {
+            CubeFace.TOP -> CubeFace.EAST
+            CubeFace.EAST -> CubeFace.BOTTOM
+            CubeFace.BOTTOM -> CubeFace.WEST
+            CubeFace.WEST -> CubeFace.TOP
             else -> currentFace
         }
-
-        else -> currentFace
     }
 }
 
@@ -93,22 +81,22 @@ fun getNextPossibleStateList(
         CubeMove(
             dx = 0,
             dy = -1,
-            action = DIR_UP
+            action = Direction.UP
         ),
         CubeMove(
             dx = 0,
             dy = 1,
-            action = DIR_DOWN
+            action = Direction.DOWN
         ),
         CubeMove(
             dx = -1,
             dy = 0,
-            action = DIR_LEFT
+            action = Direction.LEFT
         ),
         CubeMove(
             dx = 1,
             dy = 0,
-            action = DIR_RIGHT
+            action = Direction.RIGHT
         )
     )
 
@@ -121,7 +109,7 @@ fun getNextPossibleStateList(
             && ny in 0..<rows
             && grid[ny][nx] != CELL_WALL
         ) {
-            val newFace: String = rollFace(
+            val newFace: CubeFace = rollFace(
                 currentFace = state.redFace,
                 direction = move.action
             )
@@ -201,15 +189,15 @@ fun printGrid(
     val rows: Int = grid.size
     val cols: Int = grid[0].size
 
-    val actionText: String = state.action ?: "СТАРТ"
-    println(message = "Положение красной грани: ${state.redFace} | Действие: $actionText")
+    val actionText: String = state.action?.name ?: "СТАРТ"
+    println(message = "Положение красной грани: ${state.redFace.code} | Действие: $actionText")
     println(message = "-".repeat(n = cols * 3))
 
     for (y in 0..<rows) {
         var rowStr = ""
         for (x in 0..<cols) {
             rowStr += if (x == state.x && y == state.y) {
-                "[${state.redFace}]"
+                "[${state.redFace.code}]"
             } else if (x == targetX && y == targetY) {
                 " Х "
             } else if (grid[y][x] == CELL_WALL) {
@@ -246,7 +234,7 @@ fun main() {
     val initialState = CubeState(
         x = START_X_COORD,
         y = START_Y_COORD,
-        redFace = FACE_TOP,
+        redFace = CubeFace.TOP,
         parent = null,
         action = null
     )

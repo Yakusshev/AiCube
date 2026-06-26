@@ -3,5 +3,5 @@ package model
 data class CubeMove(
     val dx: Int,
     val dy: Int,
-    val action: String
+    val action: Direction
 )

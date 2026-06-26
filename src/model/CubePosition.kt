@@ -3,5 +3,5 @@ package model
 data class CubePosition(
     val x: Int,
     val y: Int,
-    val redFace: String
+    val redFace: CubeFace
 )
