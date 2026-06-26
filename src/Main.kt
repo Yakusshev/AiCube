@@ -1,4 +1,7 @@
+import mapper.toCubePosition
 import model.CubeState
+import model.CubeMove
+import model.CubePosition
 import kotlin.collections.ArrayDeque
 
 // ==========================================
@@ -84,41 +87,38 @@ fun getSuccessors(
     val rows: Int = grid.size
     val cols: Int = grid[0].size
 
-    val moves: List<Triple<Int, Int, String>> = listOf(
-        Triple(
-            first = 0,
-            second = -1,
-            third = DIR_UP
+    // Используем нашу собственную модель вместо Triple
+    val moves: List<CubeMove> = listOf(
+        CubeMove(
+            dx = 0,
+            dy = -1,
+            action = DIR_UP
         ),
-        Triple(
-            first = 0,
-            second = 1,
-            third = DIR_DOWN
+        CubeMove(
+            dx = 0,
+            dy = 1,
+            action = DIR_DOWN
         ),
-        Triple(
-            first = -1,
-            second = 0,
-            third = DIR_LEFT
+        CubeMove(
+            dx = -1,
+            dy = 0,
+            action = DIR_LEFT
         ),
-        Triple(
-            first = 1,
-            second = 0,
-            third = DIR_RIGHT
+        CubeMove(
+            dx = 1,
+            dy = 0,
+            action = DIR_RIGHT
         )
     )
 
     for (move in moves) {
-        val dx: Int = move.first
-        val dy: Int = move.second
-        val action: String = move.third
+        val nx: Int = state.x + move.dx
+        val ny: Int = state.y + move.dy
 
-        val nx: Int = state.x + dx
-        val ny: Int = state.y + dy
-
-        if (nx in 0..<cols && ny in 0..<rows && grid[ny][nx] != CELL_WALL) {
+        if (nx in 0 until cols && ny in 0 until rows && grid[ny][nx] != CELL_WALL) {
             val newFace: String = rollFace(
                 currentFace = state.redFace,
-                direction = action
+                direction = move.action
             )
 
             val newState = CubeState(
@@ -126,7 +126,7 @@ fun getSuccessors(
                 y = ny,
                 redFace = newFace,
                 parent = state,
-                action = action
+                action = move.action
             )
 
             successors.add(element = newState)
@@ -145,7 +145,7 @@ fun depthFirstSearch(
     val candidateList: ArrayDeque<CubeState> = ArrayDeque()
     candidateList.addLast(element = startState)
 
-    val closedSet: MutableSet<Triple<Int, Int, String>> = mutableSetOf()
+    val closedSet: MutableSet<CubePosition> = mutableSetOf()
 
     while (candidateList.isNotEmpty()) {
         val currentState: CubeState =
@@ -160,7 +160,7 @@ fun depthFirstSearch(
             return currentState
         }
 
-        closedSet.add(element = currentState.getTuple())
+        closedSet.add(element = currentState.toCubePosition())
 
         val successors: List<CubeState> = getSuccessors(
             state = currentState,
@@ -168,7 +168,7 @@ fun depthFirstSearch(
         )
 
         for (successor in successors) {
-            if (!closedSet.contains(element = successor.getTuple())) {
+            if (!closedSet.contains(element = successor.toCubePosition())) {
                 candidateList.addLast(element = successor)
             }
         }

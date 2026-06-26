@@ -9,13 +9,6 @@ data class CubeState(
     val parent: CubeState?,
     val action: String?
 ) {
-    fun getTuple(): Triple<Int, Int, String> {
-        return Triple(
-            first = this.x,
-            second = this.y,
-            third = this.redFace
-        )
-    }
 
     fun isGoal(
         targetX: Int,
