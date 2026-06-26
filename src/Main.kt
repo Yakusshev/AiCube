@@ -79,7 +79,8 @@ fun rollFace(
     }
 }
 
-fun getSuccessors(
+//Раскрывает узел - возвращает новые возможные состояния куба
+fun getNextPossibleStateList(
     state: CubeState,
     grid: List<List<Int>>
 ): List<CubeState> {
@@ -115,7 +116,11 @@ fun getSuccessors(
         val nx: Int = state.x + move.dx
         val ny: Int = state.y + move.dy
 
-        if (nx in 0 until cols && ny in 0 until rows && grid[ny][nx] != CELL_WALL) {
+        if (
+            nx in 0..<cols
+            && ny in 0..<rows
+            && grid[ny][nx] != CELL_WALL
+        ) {
             val newFace: String = rollFace(
                 currentFace = state.redFace,
                 direction = move.action
@@ -136,6 +141,8 @@ fun getSuccessors(
     return successors
 }
 
+//возвращает состояние в котором куб находится в искомой позиции
+//за счет поля parent возможно восстановить полный путь куба
 fun depthFirstSearch(
     startState: CubeState,
     grid: List<List<Int>>,
@@ -145,31 +152,30 @@ fun depthFirstSearch(
     val candidateList: ArrayDeque<CubeState> = ArrayDeque()
     candidateList.addLast(element = startState)
 
+    //сет состояний, в которых куб уже был
     val closedSet: MutableSet<CubePosition> = mutableSetOf()
 
     while (candidateList.isNotEmpty()) {
-        val currentState: CubeState =
-            candidateList.removeLast()
+        val currentState: CubeState = candidateList.removeLast()
 
-        if (
-            currentState.isGoal(
-                targetX = targetX,
-                targetY = targetY
-            )
-        ) {
+        val currentStateIsGoal = currentState.isGoal(
+            targetX = targetX,
+            targetY = targetY,
+        )
+        if (currentStateIsGoal) {
             return currentState
         }
 
         closedSet.add(element = currentState.toCubePosition())
 
-        val successors: List<CubeState> = getSuccessors(
+        val nextPossibleCubeStateList: List<CubeState> = getNextPossibleStateList(
             state = currentState,
             grid = grid
         )
 
-        for (successor in successors) {
-            if (!closedSet.contains(element = successor.toCubePosition())) {
-                candidateList.addLast(element = successor)
+        for (cubeState in nextPossibleCubeStateList) {
+            if (!closedSet.contains(element = cubeState.toCubePosition())) {
+                candidateList.addLast(element = cubeState)
             }
         }
     }
@@ -177,10 +183,9 @@ fun depthFirstSearch(
     return null
 }
 
-
-// ==========================================
-// ОТОБРАЖЕНИЕ И АНИМАЦИЯ
-// ==========================================
+/**
+ * Отображение и анимация
+ */
 
 fun clearScreen() {
     print(message = "\u001b[H\u001b[2J")
